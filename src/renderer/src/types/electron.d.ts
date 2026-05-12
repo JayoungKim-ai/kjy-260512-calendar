@@ -11,6 +11,7 @@ declare global {
       deleteEvent: (id: string) => Promise<void>
       getSetting: (key: string) => Promise<string | null>
       setSetting: (key: string, value: string) => Promise<void>
+      onNewEvent: (callback: () => void) => void
     }
   }
 }

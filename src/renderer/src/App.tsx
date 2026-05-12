@@ -29,6 +29,11 @@ export default function App(): JSX.Element {
     loadEvents()
   }, [loadEvents])
 
+  // Ctrl+N: 메인 프로세스가 before-input-event로 가로채서 이 채널로 신호를 보냄
+  useEffect(() => {
+    window.electronAPI.onNewEvent(() => openNewModal())
+  }, [])
+
   // 모달 열기: 새 일정 (날짜 클릭 또는 + 버튼)
   const openNewModal = (date: Date = today): void => {
     setSelectedEvent(null)
@@ -93,7 +98,7 @@ export default function App(): JSX.Element {
           onSelectEvent={openEditModal}
           onSelectSlot={openNewModal}
         />
-        <Sidebar events={events} today={today} />
+        <Sidebar events={events} today={today} onSelectEvent={openEditModal} />
       </div>
 
       {/* 모달: modalOpen일 때만 렌더링 */}

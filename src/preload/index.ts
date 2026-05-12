@@ -15,4 +15,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // 설정
   getSetting: (key: string) => ipcRenderer.invoke('settings:get', key),
   setSetting: (key: string, value: string) => ipcRenderer.invoke('settings:set', key, value),
+  // 단축키: 메인 프로세스가 Ctrl+N을 가로채서 이 채널로 신호를 보냄
+  onNewEvent: (callback: () => void) => ipcRenderer.on('shortcut:new-event', callback),
 })

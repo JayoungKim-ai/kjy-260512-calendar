@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, Menu } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { getAllEvents, insertEvent, updateEvent, deleteEvent, getSetting, setSetting, seedIfEmpty, EventRow } from './db'
@@ -67,6 +67,24 @@ function registerIpcHandlers(): void {
   })
 }
 
+// 앱 메뉴 설정 — 메뉴 바는 숨겨도 accelerator(단축키)는 계속 작동함
+// Ctrl+N을 여기서 등록하면 Chromium의 "새 창 열기" 동작보다 우선 처리됨
+function setupMenu(win: BrowserWindow): void {
+  const menu = Menu.buildFromTemplate([
+    {
+      label: '일정',
+      submenu: [
+        {
+          label: '새 일정',
+          accelerator: 'CmdOrCtrl+N',
+          click: () => win.webContents.send('shortcut:new-event')
+        }
+      ]
+    }
+  ])
+  Menu.setApplicationMenu(menu)
+}
+
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('com.kjy.calendar')
 
@@ -81,6 +99,10 @@ app.whenReady().then(() => {
   registerIpcHandlers()
 
   createWindow()
+
+  // BrowserWindow를 가져와서 메뉴 단축키 등록
+  const win = BrowserWindow.getAllWindows()[0]
+  setupMenu(win)
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

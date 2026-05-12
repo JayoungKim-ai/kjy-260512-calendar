@@ -171,3 +171,37 @@
   color: hsl(var(--primary));
   background: transparent;
 }
+
+/* ── 다크모드 네이티브 input 스타일 ──────────────────────── */
+/* datetime-local, date, text 등 input이 다크모드에서 흰 배경으로 보이는 문제 수정 */
+
+.dark input[type="datetime-local"],
+.dark input[type="date"],
+.dark input[type="text"],
+.dark textarea {
+  color-scheme: dark;
+}
+
+/* 스크롤바 다크모드 */
+.dark ::-webkit-scrollbar {
+  width: 6px;
+}
+.dark ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+
+/* 라이트모드 스크롤바 */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
