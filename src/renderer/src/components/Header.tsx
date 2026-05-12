@@ -9,6 +9,7 @@ interface Props {
   onNext: () => void
   onToday: () => void
   onToggleDark: () => void
+  onAddEvent: () => void
 }
 
 export default function Header({
@@ -17,7 +18,8 @@ export default function Header({
   onPrev,
   onNext,
   onToday,
-  onToggleDark
+  onToggleDark,
+  onAddEvent
 }: Props): JSX.Element {
   return (
     <header className="flex items-center justify-between px-6 py-3 border-b border-border shrink-0">
@@ -63,8 +65,8 @@ export default function Header({
         </button>
 
         <button
+          onClick={onAddEvent}
           className="px-3 py-1.5 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
-          disabled
         >
           + 추가
         </button>

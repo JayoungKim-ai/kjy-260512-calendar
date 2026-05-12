@@ -59,6 +59,19 @@ export function insertEvent(event: Omit<EventRow, 'id' | 'created_at' | 'updated
   return db.prepare('SELECT * FROM events WHERE id = ?').get(id) as EventRow
 }
 
+export function updateEvent(id: string, data: Omit<EventRow, 'id' | 'created_at' | 'updated_at'>): void {
+  const now = new Date().toISOString()
+  db.prepare(`
+    UPDATE events
+    SET title = ?, description = ?, location = ?, start_time = ?, end_time = ?, all_day = ?, updated_at = ?
+    WHERE id = ?
+  `).run(data.title, data.description, data.location, data.start_time, data.end_time, data.all_day, now, id)
+}
+
+export function deleteEvent(id: string): void {
+  db.prepare('DELETE FROM events WHERE id = ?').run(id)
+}
+
 // ── Settings ──────────────────────────────────────────────
 
 export function getSetting(key: string): string | null {

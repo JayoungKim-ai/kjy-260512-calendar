@@ -1,14 +1,13 @@
-import { Calendar, dateFnsLocalizer, Views } from 'react-big-calendar'
+import { Calendar, dateFnsLocalizer, Views, SlotInfo } from 'react-big-calendar'
 import { format, parse, startOfWeek, getDay } from 'date-fns'
 import { ko } from 'date-fns/locale'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import { CalendarEvent } from '../data/dummyEvents'
 
-// date-fns 로케일라이저: react-big-calendar에게 날짜 포맷 방법을 알려주는 설정
 const localizer = dateFnsLocalizer({
   format,
   parse,
-  startOfWeek: () => startOfWeek(new Date(), { weekStartsOn: 0 }), // 일요일 시작
+  startOfWeek: () => startOfWeek(new Date(), { weekStartsOn: 0 }),
   getDay,
   locales: { ko }
 })
@@ -17,9 +16,11 @@ interface Props {
   events: CalendarEvent[]
   date: Date
   onNavigate: (date: Date) => void
+  onSelectEvent: (event: CalendarEvent) => void  // 이벤트 클릭
+  onSelectSlot: (date: Date) => void             // 빈 날짜 클릭
 }
 
-export default function CalendarView({ events, date, onNavigate }: Props): JSX.Element {
+export default function CalendarView({ events, date, onNavigate, onSelectEvent, onSelectSlot }: Props): JSX.Element {
   return (
     <div className="flex-1 min-h-0 rbc-wrapper">
       <Calendar
@@ -29,10 +30,12 @@ export default function CalendarView({ events, date, onNavigate }: Props): JSX.E
         views={[Views.MONTH]}
         date={date}
         onNavigate={onNavigate}
-        // 커스텀 툴바를 App.tsx의 헤더로 대체하므로 내장 툴바는 숨김
         toolbar={false}
         style={{ height: '100%' }}
-        // 이벤트 제목 표시 포맷
+        // selectable: true 여야 빈 날짜 클릭 이벤트(onSelectSlot)가 발생함
+        selectable
+        onSelectEvent={(event) => onSelectEvent(event as CalendarEvent)}
+        onSelectSlot={(slot: SlotInfo) => onSelectSlot(slot.start as Date)}
         formats={{
           dateFormat: 'd',
           dayFormat: (d) => format(d, 'EEE', { locale: ko }),

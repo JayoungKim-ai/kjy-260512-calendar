@@ -1,7 +1,7 @@
 import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
-import { getAllEvents, getSetting, setSetting, seedIfEmpty } from './db'
+import { getAllEvents, insertEvent, updateEvent, deleteEvent, getSetting, setSetting, seedIfEmpty, EventRow } from './db'
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -49,6 +49,21 @@ function registerIpcHandlers(): void {
   // 설정값 저장
   ipcMain.handle('settings:set', (_, key: string, value: string) => {
     setSetting(key, value)
+  })
+
+  // 이벤트 추가
+  ipcMain.handle('events:insert', (_, data: Omit<EventRow, 'id' | 'created_at' | 'updated_at'>) => {
+    return insertEvent(data)
+  })
+
+  // 이벤트 수정
+  ipcMain.handle('events:update', (_, id: string, data: Omit<EventRow, 'id' | 'created_at' | 'updated_at'>) => {
+    updateEvent(id, data)
+  })
+
+  // 이벤트 삭제
+  ipcMain.handle('events:delete', (_, id: string) => {
+    deleteEvent(id)
   })
 }
 
