@@ -144,3 +144,30 @@
 .rbc-slot-selection {
   @apply bg-primary/20;
 }
+
+/* ── 다크모드 오버라이드 ────────────────────────────────────── */
+/* react-big-calendar의 기본 흰 배경/검은 테두리를 다크 테마로 교체 */
+
+.dark .rbc-month-view,
+.dark .rbc-header,
+.dark .rbc-day-bg,
+.dark .rbc-month-row {
+  border-color: hsl(var(--border));
+}
+
+.dark .rbc-off-range-bg {
+  background-color: hsl(var(--muted) / 0.3);
+}
+
+.dark .rbc-today {
+  background-color: hsl(var(--primary) / 0.08);
+}
+
+.dark .rbc-date-cell .rbc-button-link {
+  color: hsl(var(--muted-foreground));
+}
+
+.dark .rbc-show-more {
+  color: hsl(var(--primary));
+  background: transparent;
+}
