@@ -1,17 +1,26 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { addMonths, subMonths } from 'date-fns'
 import Header from './components/Header'
 import CalendarView from './components/CalendarView'
 import Sidebar from './components/Sidebar'
-import { dummyEvents } from './data/dummyEvents'
 import { useDarkMode } from './hooks/useDarkMode'
+import { rowToCalendarEvent } from './lib/eventUtils'
+import type { CalendarEvent } from './data/dummyEvents'
 
 export default function App(): JSX.Element {
   const [currentDate, setCurrentDate] = useState(new Date())
   const today = new Date()
-
-  // isDark: 현재 다크모드 여부 / toggleDark: 토글 함수
   const [isDark, toggleDark] = useDarkMode()
+
+  // DB에서 불러온 이벤트 목록
+  const [events, setEvents] = useState<CalendarEvent[]>([])
+
+  // 앱 시작 시 DB에서 이벤트를 가져와서 상태에 저장
+  useEffect(() => {
+    window.electronAPI.getEvents().then((rows) => {
+      setEvents(rows.map(rowToCalendarEvent))
+    })
+  }, [])
 
   return (
     <div className="h-screen flex flex-col bg-background text-foreground overflow-hidden">
@@ -26,11 +35,11 @@ export default function App(): JSX.Element {
 
       <div className="flex flex-1 min-h-0">
         <CalendarView
-          events={dummyEvents}
+          events={events}
           date={currentDate}
           onNavigate={setCurrentDate}
         />
-        <Sidebar events={dummyEvents} today={today} />
+        <Sidebar events={events} today={today} />
       </div>
     </div>
   )

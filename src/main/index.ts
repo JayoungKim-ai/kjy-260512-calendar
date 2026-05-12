@@ -1,6 +1,7 @@
-import { app, shell, BrowserWindow } from 'electron'
+import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { getAllEvents, getSetting, setSetting, seedIfEmpty } from './db'
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -23,7 +24,6 @@ function createWindow(): void {
     return { action: 'deny' }
   })
 
-  // 개발 중에는 Vite 개발 서버에 연결, 빌드 후에는 로컬 파일 로드
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
@@ -31,13 +31,39 @@ function createWindow(): void {
   }
 }
 
+// ── IPC 핸들러 등록 ────────────────────────────────────────
+// ipcMain.handle: 렌더러의 ipcRenderer.invoke() 호출에 응답
+// 채널명 규칙: '도메인:동작' (예: 'events:getAll')
+
+function registerIpcHandlers(): void {
+  // 모든 이벤트 가져오기
+  ipcMain.handle('events:getAll', () => {
+    return getAllEvents()
+  })
+
+  // 설정값 가져오기
+  ipcMain.handle('settings:get', (_, key: string) => {
+    return getSetting(key)
+  })
+
+  // 설정값 저장
+  ipcMain.handle('settings:set', (_, key: string, value: string) => {
+    setSetting(key, value)
+  })
+}
+
 app.whenReady().then(() => {
-  // Electron 앱 ID 설정 (Windows 작업표시줄 아이콘 그룹핑에 사용)
   electronApp.setAppUserModelId('com.kjy.calendar')
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
+
+  // DB 초기화 및 샘플 데이터 삽입 (첫 실행 시에만)
+  seedIfEmpty()
+
+  // IPC 핸들러 등록
+  registerIpcHandlers()
 
   createWindow()
 

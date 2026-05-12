@@ -1,28 +1,41 @@
 import { useState, useEffect } from 'react'
 
-// localStorage에 저장할 키 이름
-const STORAGE_KEY = 'theme'
+const SETTING_KEY = 'theme'
+
+function applyTheme(isDark: boolean): void {
+  const root = document.documentElement
+  if (isDark) {
+    root.classList.add('dark')
+  } else {
+    root.classList.remove('dark')
+  }
+}
 
 export function useDarkMode(): [boolean, () => void] {
-  // localStorage에 저장된 값으로 초기 상태 결정
-  // 저장된 값이 없으면 시스템 다크모드 설정을 따름
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved !== null) return saved === 'dark'
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-  })
+  const [isDark, setIsDark] = useState<boolean>(false)
+  // loaded: DB에서 초기값을 불러왔는지 여부
+  // false인 동안에는 DB에 저장하지 않아서 덮어쓰기 방지
+  const [loaded, setLoaded] = useState<boolean>(false)
 
+  // 앱 시작 시 DB에서 저장된 테마를 1회 불러옴
   useEffect(() => {
-    // Tailwind의 darkMode: 'class' 방식 → <html> 요소에 'dark' 클래스를 붙이면 다크모드 활성화
-    const root = document.documentElement
-    if (isDark) {
-      root.classList.add('dark')
-    } else {
-      root.classList.remove('dark')
-    }
-    // 설정을 localStorage에 저장 (앱 재시작 후에도 유지)
-    localStorage.setItem(STORAGE_KEY, isDark ? 'dark' : 'light')
-  }, [isDark])
+    window.electronAPI.getSetting(SETTING_KEY).then((saved) => {
+      const dark =
+        saved !== null
+          ? saved === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+      setIsDark(dark)
+      applyTheme(dark)
+      setLoaded(true) // 이제부터 변경 사항을 DB에 저장해도 안전
+    })
+  }, [])
+
+  // loaded가 true가 된 이후부터만 변경 시 DB에 저장
+  useEffect(() => {
+    if (!loaded) return
+    applyTheme(isDark)
+    window.electronAPI.setSetting(SETTING_KEY, isDark ? 'dark' : 'light')
+  }, [isDark, loaded])
 
   const toggle = (): void => setIsDark((prev) => !prev)
 
