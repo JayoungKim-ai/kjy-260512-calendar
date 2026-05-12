@@ -57,3 +57,90 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* ── react-big-calendar 커스텀 스타일 ────────────────────────── */
+/* rbc = react-big-calendar의 CSS 클래스 접두사 */
+
+.rbc-wrapper {
+  /* 캘린더가 컨테이너 높이를 꽉 채우도록 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* 캘린더 전체 배경/테두리 제거 */
+.rbc-calendar {
+  background: transparent;
+  font-family: inherit;
+}
+
+/* 요일 헤더 (일 월 화 수 목 금 토) */
+.rbc-header {
+  @apply py-2 text-xs font-medium text-muted-foreground uppercase border-b border-border;
+  background: transparent;
+}
+.rbc-header + .rbc-header {
+  @apply border-l border-border;
+}
+
+/* 날짜 셀 */
+.rbc-day-bg {
+  @apply border-border;
+}
+.rbc-day-bg + .rbc-day-bg {
+  @apply border-l border-border;
+}
+.rbc-month-row + .rbc-month-row {
+  @apply border-t border-border;
+}
+
+/* 오늘 날짜 하이라이트 */
+.rbc-today {
+  @apply bg-primary/5;
+}
+
+/* 이달이 아닌 날짜 (흐리게) */
+.rbc-off-range-bg {
+  @apply bg-muted/40;
+}
+
+/* 날짜 숫자 */
+.rbc-date-cell {
+  @apply py-1 px-2 text-right;
+}
+.rbc-date-cell .rbc-button-link {
+  @apply text-sm text-muted-foreground hover:text-foreground transition-colors;
+}
+.rbc-now .rbc-button-link {
+  @apply w-6 h-6 rounded-full bg-primary text-primary-foreground inline-flex items-center justify-center text-sm font-medium;
+}
+
+/* 이벤트 칩 */
+.rbc-event {
+  @apply bg-primary text-primary-foreground rounded-md text-xs px-1.5 py-0.5 border-0 shadow-none;
+}
+.rbc-event:focus {
+  @apply outline-none ring-2 ring-primary ring-offset-1;
+}
+.rbc-event.rbc-selected {
+  @apply bg-primary/80;
+}
+
+/* 이벤트 더보기 링크 */
+.rbc-show-more {
+  @apply text-xs text-primary font-medium;
+}
+
+/* 월간 뷰 행 */
+.rbc-month-view {
+  @apply border border-border rounded-lg overflow-hidden flex-1;
+}
+
+/* 툴바는 숨겨져 있지만 혹시 모르니 */
+.rbc-toolbar {
+  display: none;
+}
+
+/* 드래그 셀 선택 영역 */
+.rbc-slot-selection {
+  @apply bg-primary/20;
+}
